@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Resources/GhostCoach/clips/backhand_drive.json.meta
 guid: 1c4602c4001732043b643b70ce8da3da
+========
+guid: ba839428a235bb842ac87a08d63c9245
+>>>>>>>> origin/feature/panel-style:Assets/Resources/GhostCoach/clips/backhand_drive0009.json.meta
 TextScriptImporter:
   externalObjects: {}
   userData: 

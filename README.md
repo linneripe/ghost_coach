@@ -7,40 +7,63 @@ https://github.com/user-attachments/assets/65bbd361-80c7-4f36-8441-1f453e02a7d6
 
 ## How to Use Ghost Coach
 
-Ghost Coach is a two-phase VR table tennis training mode:
+Ghost Coach is a table tennis training mode. A semi-transparent ghost coach, recorded with motion capture, shows a stroke over and over, and you practise it. The coach stands on the table's centre line and swings in the air (it never touches the ball). You stand beside it, facing the same way, so you see the stroke from your own point of view.
 
-1. **Phase 1 — Watch the Coach:** Stand beside the ghost coach and watch its stroke form.
-2. **Phase 2 — Play with Path Guide:** Step into the hitting position and play against the robot while following the coach's paddle path. After each stroke, you receive a score and a short tip (plus optional haptic feedback on your free hand).
+### Choose a stroke: the panel
+
+A panel hangs in the air beside the table, on the side away from the coach. Turn the **laser** on with the left controller's **Y** (**M** on the keyboard), point at a button with the paddle hand's controller and press its **trigger** (with the mouse and a left click on the computer). **Klar** turns the laser off; the panel stays where it is.
+
+- **Slag:** Forehand, Forehand drive, Backhand, Backhand drive. A stroke without a recording is grey ("ingen tagning ännu"). The chosen stroke glows.
+- **Titta / Öva / Rally:** the mode, see below.
+- **Coach:** how fast the coach plays, 100 %, 50 % or 25 % (click to step).
+- **Boll:** how fast the balls come, Långsam, Medel or Snabb (click to step; it also sets the robot's speed).
+- **Klar:** turn the laser off.
+
+### The three modes
+
+1. **Titta (watch):** the coach repeats the stroke. No balls and the robot rests.
+2. **Öva (drill):** balls are fed to you every few seconds. Each ball bounces once on your half of the table and then rises to a height where it is easy to hit. A forehand drill comes to your forehand side and a backhand drill to your backhand side. Your strokes are scored.
+3. **Rally:** the robot plays against you. Your strokes are scored.
+
+The coach stays beside you in every mode. In Öva and Rally each stroke gets a score from 0 to 100 and one short tip on the floating message, as text and/or a vibration in the free hand (one long pulse is a good stroke, two short ones mean look at the tip). The paddle path is not drawn.
 
 ### VR Controller Controls (Right-Handed)
 *Left-handed players have the left and right hand bindings swapped automatically, except the Menu button which stays on the left controller.*
 
 **Paddle Hand (Right):**
-- **A**: Switch between **Phase 1 (Watch Coach)** and **Phase 2 (Play with Path Guide)**
-- **B**: Cycle to the next stroke (or start/stop recording a custom coach clip when `allow_recording` is enabled in `experiment.json`)
+- **A**: Next mode: Titta, Öva, Rally, and back
+- **B**: Hide or show the coach (or start/stop recording a custom coach clip when `allow_recording` is enabled in `experiment.json`)
 - **Thumbstick Click**: Cycle coach playback speed (`100%` / `50%` / `25%`)
-- **Trigger**: Toggle automatic ball feed
+- **Trigger**: Switch the ball feed on or off (when the laser is on: click the button you point at)
 
 **Free Hand (Left):**
+- **Y**: Laser on or off (the stroke panel)
 - **Trigger**: Robot serve
-- **Grip** or **Y**: Hold a ball in hand
+- **Grip**: Hold a ball in hand
 - **X**: Show/hide the racket and ball in hand
 - **Menu**: Open settings menu
 - **Hold Thumbstick (1.5s)**: Start a new participant/experiment session
 
 ### Desktop Controls (No Headset)
-When running in the Unity Editor without a VR headset, `DesktopRig` activates automatically (press **H** to toggle the on-screen help):
+When running in the Unity Editor without a VR headset, `DesktopRig` activates automatically (press **H** to toggle the on-screen help). The hints on the floating message name the keys instead of the controller buttons.
 - **Mouse / Scroll**: Move paddle / adjust paddle distance
 - **Right Drag + Arrow Keys (Q/E)**: Look around and move
-- **P**: Switch between Coach and Path phases
-- **K**: Next stroke (or record if enabled)
+- **M**: Stroke panel on or off (point with the mouse, **Left Click** to press a button)
+- **P**: Next mode (Titta, Öva, Rally)
+- **K**: Hide or show the coach (or record if enabled)
 - **L**: Cycle coach speed (`100%` / `50%` / `25%`)
-- **R** or **S**: Robot serve (**F** toggles automatic ball feed)
+- **F**: Ball feed on or off
+- **R** or **S**: Robot serve
+- **B** / **Space**: Ball in hand / toss
 - **G**: Show/hide racket and ball in hand
 - **V**: Switch right/left-handed mode
 - **N**: Start next test participant session
 - **Tab**: Open settings menu (**Left Click** to press buttons)
-- **Backspace**: Reset phase, speed, and view
+- **Backspace**: Reset mode, speed, and view
+
+### Coach recordings
+
+The strokes come from clips in `Assets/Resources/GhostCoach/clips/`. A clip belongs to a stroke by its name: `forehand`, `forehand_drive`, `backhand` or `backhand_drive`, optionally followed by digits (`backhand_drive0009`); with several takes of a stroke the highest number is used. Today there are clips for forehand drive and backhand drive. Clips are made from QTM exports with `Tools/qtm/qtm_json_to_clip.py` (see `Tools/qtm/README.md`).
 
 ## Problems
 
