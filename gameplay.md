@@ -15,26 +15,37 @@ This file describes the gameplay, training modes, and features implemented in th
 
 ## Ghost Coach Training Loop
 
-Ghost Coach is a two-phase training system built on top of the table tennis simulation:
+Ghost Coach is a training system built on top of the table tennis simulation. A semi-transparent ghost coach, recorded with motion capture, shows a stroke in a loop. The coach stands on the table's centre line and swings in the air; it never touches the ball. The player stands beside it, facing the same way.
 
-### Phase 1 — Watch the Coach
-1. A semi-transparent ghost coach stands at the table's center line and demonstrates the selected stroke in a continuous loop (using bundled mocap skeletons, Quest-recorded clips, or a built-in demo forehand).
-2. The player stands beside the coach to observe technique from the same perspective.
-3. Playback speed can be cycled between **100%**, **50%**, and **25%** to study fast motions in detail.
-4. The player can cycle between strokes in the loaded clip (e.g., forehand, backhand) or switch to Phase 2 at any time.
+### Choosing a stroke
 
-### Phase 2 — Play with Path Guide & Stroke Feedback
-1. The player steps into the hitting position and plays against the robot.
-2. The coach's reference paddle path and contact pose are displayed in 3D space at the player's hitting position.
-3. After each ball contact, the player's actual swing path is drawn next to the coach's path for visual comparison.
-4. **Automatic Stroke Scoring (`StrokeCompare`):** Each stroke is scored from **0–100** based on:
-   - **Path shape** (50%): RMS difference between the player's and coach's paddle trajectories around contact.
+A panel hangs in the air beside the table. The player turns a laser on (left controller **Y**, **M** on the keyboard), points at a button and clicks with the paddle hand's trigger. The panel has:
+- the four strokes: **Forehand**, **Forehand drive**, **Backhand**, **Backhand drive** (a stroke without a recording is grey),
+- the mode: **Titta**, **Öva**, **Rally**,
+- the coach's speed (**100%**, **50%**, **25%**) and the balls' speed (**Långsam**, **Medel**, **Snabb**),
+- **Klar**, which turns the laser off.
+
+The coach can be hidden and brought back with the right controller's **B** (**K** on the keyboard).
+
+### The three modes
+
+1. **Titta (watch):** the coach repeats the chosen stroke. No balls are fed and the robot rests.
+2. **Öva (drill):** balls are fed to the player every few seconds (`BallFeeder`). Each ball bounces once on the player's half of the table and then rises to a height where it is easy to hit. A forehand drill comes to the forehand side and a backhand drill to the backhand side.
+3. **Rally:** the robot plays against the player.
+
+**A** (**P** on the keyboard) steps through the modes. The coach stays beside the player in every mode.
+
+### Stroke scoring (Öva and Rally)
+
+1. After each ball contact the player's swing is compared with the coach's (`StrokeCompare`). The paddle path is not drawn.
+2. Each stroke is scored from **0–100** based on:
+   - **Path shape** (50%): RMS difference between the player's and the coach's paddle trajectories around contact.
    - **Paddle face angle** (30%): Angle difference at ball contact.
    - **Swing speed** (20%): Ratio of player paddle speed to coach speed at contact.
-5. **Coaching Feedback:** Displays the score and a single focused tip (e.g., paddle angle, swing speed, or swing direction) on the billboard, paired with optional haptic feedback on the free hand (one long pulse for a good stroke, two short pulses when a tip is given).
+3. **Coaching feedback:** the score and a single focused tip (e.g. paddle angle, swing speed, or swing direction) are shown on the floating message, paired with optional haptic feedback on the free hand (one long pulse for a good stroke, two short pulses when a tip is given).
 
 ## Additional Training & Research Features
 
-- **Ball Feeder Mode (`BallFeeder`):** Standalone timed ball-feeding mode that launches balls with mild topspin onto the player's half of the table at a fixed interval (default 3.0s) in line with the player's position, independent of Ghost Coach visuals.
+- **Ball Feeder (`BallFeeder`):** The Öva mode. Launches balls with mild topspin over the net from above the far end every 3.0 s; each ball bounces once on the player's half. The right controller's trigger (**F** on the keyboard) also switches the feed on and off by hand.
 - **Custom Coach Recording (`MotionRecorder`):** When `allow_recording` is enabled in `experiment.json`, players/coaches can record their own motion clips directly in VR.
 - **Experiment & Telemetry System (`Experiment`, `ExperimentConfig`):** Supports configurable A/B variant blocks (comparing feedback channels, coach viewing positions, and MR/VR), automatic participant counterbalancing, and per-stroke CSV session logging.

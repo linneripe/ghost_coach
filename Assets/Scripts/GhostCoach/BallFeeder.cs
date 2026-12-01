@@ -26,7 +26,10 @@ public class BallFeeder : MonoBehaviour {
     // Coordinates relative to the full table center (at the net; y relative to top_y).
     public Vector3 spawn_offset = new Vector3(0.0f, 0.35f, 1.45f);
     public float bounce_z = -1.05f;        // Where the ball lands on the player's half, m from the net.
-    public float bounce_x_limit = 0.55f;   // Landing spot stays this far from the table's side edges.
+    public float bounce_x_limit = 0.60f;   // Landing spot stays this far from the table's centre line.
+    // A forehand or backhand drill makes the ball come in at an angle: it
+    // starts this many meters to the other side of the landing spot.
+    public float stroke_angle = 0.45f;
 
     public bool feeding { get; private set; }
     public int fed_count { get; private set; }
@@ -52,10 +55,6 @@ public class BallFeeder : MonoBehaviour {
     }
 
     public void start_feeding() {
-        start_feeding(true);
-    }
-
-    public void start_feeding(bool hide_ghost) {
         if (feeding)
             return;
         feeding = true;
@@ -67,35 +66,33 @@ public class BallFeeder : MonoBehaviour {
                 play.robot.auto_serve = false;
         }
 
-        // Standalone trigger mode hides GhostCoach visuals; dashboard Drill mode keeps them.
+        // The coach stays beside the player; only the robot rests.
         GhostCoach coach = GetComponent<GhostCoach>();
-        if (hide_ghost && coach != null) {
-            if (coach.coach_ghost != null)
-                coach.coach_ghost.hide();
-            if (coach.path_guide != null)
-                coach.path_guide.hide();
-        }
+        if (coach != null)
+            coach.update_robot();
 
         show_message("Ball Feed: ON (every " + feed_interval.ToString("F1") + " s)");
-        if (coach != null && coach.dashboard != null)
-            coach.dashboard.refresh();
+        if (coach != null)
+            coach.refresh_panel();
     }
 
     public void stop_feeding() {
         if (!feeding)
             return;
         feeding = false;
-        show_message("Ball Feed: OFF");
         GhostCoach coach = GetComponent<GhostCoach>();
-        if (coach != null && coach.dashboard != null)
-            coach.dashboard.refresh();
+        if (coach != null) {
+            coach.update_robot();
+            coach.refresh_panel();
+        }
+        show_message("Ball Feed: OFF");
     }
 
     public void toggle_feeding() {
         if (feeding)
             stop_feeding();
         else
-            start_feeding(true);
+            start_feeding();
     }
 
     public void OnToggleBallFeed() {
@@ -117,13 +114,17 @@ public class BallFeeder : MonoBehaviour {
         // TableSpace.center() returns the center of table_top (the near half);
         // shift to the middle of the full table (the net) so far_bounce lands on the far half.
         center.z += 0.5f * table.table_top.transform.lossyScale.z;
-        Vector3 spawn = TableSpace.to_world(table.transform,
-                                            new Vector3(center.x + spawn_offset.x,
-                                                        top_y + spawn_offset.y,
-                                                        center.z + spawn_offset.z));
-        // Land on the configured drill side, or in line with the player.
+        // Land on the drill side (forehand or backhand), or in line with the
+        // player, and for a drill start on the other side: a diagonal ball.
         float target_x = compute_target_x(center.x);
         float bounce_x = Mathf.Clamp(target_x, -bounce_x_limit, bounce_x_limit);
+        float paddle_side = (play != null && play.paddle_hand.wand.left ? -1f : 1f);
+        float drill = (target_side == TargetSide.Forehand ? 1f : (target_side == TargetSide.Backhand ? -1f : 0f));
+        float spawn_x = bounce_x - drill * paddle_side * stroke_angle;
+        Vector3 spawn = TableSpace.to_world(table.transform,
+                                            new Vector3(center.x + spawn_offset.x + spawn_x,
+                                                        top_y + spawn_offset.y,
+                                                        center.z + spawn_offset.z));
         Vector3 bounce = TableSpace.to_world(table.transform,
                                              new Vector3(center.x + bounce_x,
                                                          top_y + b.radius,
