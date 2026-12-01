@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 // World-space visual dashboard for Ghost Coach, usable both in VR by touching
 // buttons with the paddle (TouchUI) and on desktop by left-clicking (DesktopRig).
-// Lets the player switch stroke modes (Forehand Drive, Backhand Drive, etc.),
+// Lets the player switch stroke modes (Forehand Drive, Backhand Drive),
 // adjust ball and coach speed, and choose between Viewing Mode, Drill Mode, and Rally Mode.
 public class GhostDashboard : MonoBehaviour {
 
@@ -115,7 +115,7 @@ public class GhostDashboard : MonoBehaviour {
         canvas_root.AddComponent<GraphicRaycaster>();
 
         RectTransform rt = canvas_root.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(700f, 456f);
+        rt.sizeDelta = new Vector2(700f, 412f);
         rt.localScale = Vector3.one * 0.001f;
 
         if (table != null) {
@@ -126,36 +126,36 @@ public class GhostDashboard : MonoBehaviour {
 
         full_panel = new GameObject("Dashboard Panel");
         full_panel.transform.SetParent(canvas_root.transform, false);
-        RectTransform full_rt = make_rect(full_panel, Vector2.zero, new Vector2(700f, 456f));
+        RectTransform full_rt = make_rect(full_panel, Vector2.zero, new Vector2(700f, 412f));
         full_rt.localPosition = Vector3.zero;
         Image bg = full_panel.AddComponent<Image>();
         bg.color = panel_bg;
 
         build_header(full_panel.transform);
         build_training_mode_row(full_panel.transform);
-        build_game_modes_grid(full_panel.transform);
+        build_game_modes_row(full_panel.transform);
         build_ball_speed_row(full_panel.transform);
         build_coach_speed_row(full_panel.transform);
         build_actions_row(full_panel.transform);
 
         collapsed_panel = new GameObject("Dashboard Collapsed");
         collapsed_panel.transform.SetParent(canvas_root.transform, false);
-        make_rect(collapsed_panel, new Vector2(-245f, 198f), new Vector2(180f, 44f));
+        make_rect(collapsed_panel, new Vector2(-245f, 176f), new Vector2(180f, 44f));
         add_button(collapsed_panel.transform, "DashExpand", "Ghost Coach", Vector2.zero, new Vector2(180f, 44f),
                    active_color, 16, () => apply_collapsed(false));
         collapsed_panel.SetActive(false);
     }
 
     void build_header(Transform parent) {
-        add_label(parent, "GHOST COACH", new Vector2(-180f, 202f), new Vector2(280f, 30f), 19, FontStyle.Bold, text_color);
-        status_text = add_label(parent, "", new Vector2(-15f, 182f), new Vector2(610f, 24f), 13, FontStyle.Normal, muted_text_color);
-        add_button(parent, "DashCollapse", "Hide", new Vector2(272f, 200f), new Vector2(96f, 34f),
+        add_label(parent, "GHOST COACH", new Vector2(-180f, 180f), new Vector2(280f, 30f), 19, FontStyle.Bold, text_color);
+        status_text = add_label(parent, "", new Vector2(-15f, 160f), new Vector2(610f, 24f), 13, FontStyle.Normal, muted_text_color);
+        add_button(parent, "DashCollapse", "Hide", new Vector2(272f, 178f), new Vector2(96f, 34f),
                    action_color, 14, () => apply_collapsed(true));
     }
 
     void build_training_mode_row(Transform parent) {
-        add_label(parent, "TRAINING MODE", new Vector2(-190f, 154f), new Vector2(260f, 22f), 12, FontStyle.Bold, muted_text_color);
-        float w = 206f, h = 38f, y = 126f;
+        add_label(parent, "TRAINING MODE", new Vector2(-190f, 132f), new Vector2(260f, 22f), 12, FontStyle.Bold, muted_text_color);
+        float w = 206f, h = 38f, y = 104f;
         training_buttons[GhostCoach.TrainingMode.ViewCoach] = add_button(
             parent, "ModeView", "View Coach", new Vector2(-218f, y), new Vector2(w, h),
             inactive_color, 15, () => coach.select_training_mode(GhostCoach.TrainingMode.ViewCoach));
@@ -167,8 +167,8 @@ public class GhostDashboard : MonoBehaviour {
             inactive_color, 15, () => coach.select_training_mode(GhostCoach.TrainingMode.Rally));
     }
 
-    void build_game_modes_grid(Transform parent) {
-        add_label(parent, "GAME MODE / STROKE CLIP", new Vector2(-170f, 88f), new Vector2(300f, 22f), 12, FontStyle.Bold, muted_text_color);
+    void build_game_modes_row(Transform parent) {
+        add_label(parent, "GAME MODE / STROKE CLIP", new Vector2(-170f, 66f), new Vector2(300f, 22f), 12, FontStyle.Bold, muted_text_color);
         List<MotionClip> clips = new List<MotionClip>();
         if (coach != null && coach.available_clips != null)
             clips.AddRange(coach.available_clips);
@@ -177,27 +177,26 @@ public class GhostDashboard : MonoBehaviour {
         if (clips.Count == 0 && coach != null && coach.recorded_clip != null)
             clips.Add(coach.recorded_clip);
 
-        int cols = 4;
-        float w = 152f, h = 36f, gap_x = 10f, gap_y = 8f;
-        float start_x = -0.5f * (cols - 1) * (w + gap_x);
-        float top_y = 60f;
-        int limit = Mathf.Min(clips.Count, 8);
-        for (int i = 0 ; i < limit ; ++i) {
+        int count = Mathf.Min(clips.Count, 4);
+        if (count == 0)
+            return;
+        float gap = 12f;
+        float w = (642f - (count - 1) * gap) / count;
+        float h = 38f, y = 38f;
+        float start_x = -0.5f * (count - 1) * (w + gap);
+        for (int i = 0 ; i < count ; ++i) {
             MotionClip clip = clips[i];
-            int r = i / cols;
-            int c = i % cols;
-            float x = start_x + c * (w + gap_x);
-            float y = top_y - r * (h + gap_y);
+            float x = start_x + i * (w + gap);
             string label = MotionClip.display_name(clip.name);
             Button btn = add_button(parent, "Clip_" + clip.name, label, new Vector2(x, y), new Vector2(w, h),
-                                    inactive_color, 13, () => coach.select_clip(clip));
+                                    inactive_color, 14, () => coach.select_clip(clip));
             mode_buttons.Add(new ModeButton { clip = clip, button = btn });
         }
     }
 
     void build_ball_speed_row(Transform parent) {
-        add_label(parent, "BALL SPEED (DRILL & ROBOT)", new Vector2(-170f, -26f), new Vector2(300f, 22f), 12, FontStyle.Bold, muted_text_color);
-        float w = 206f, h = 36f, y = -54f;
+        add_label(parent, "BALL SPEED (DRILL & ROBOT)", new Vector2(-170f, -4f), new Vector2(300f, 22f), 12, FontStyle.Bold, muted_text_color);
+        float w = 206f, h = 36f, y = -32f;
         for (int i = 0 ; i < BallFeeder.speed_labels.Length ; ++i) {
             int level = i;
             float x = -218f + i * 218f;
@@ -209,10 +208,10 @@ public class GhostDashboard : MonoBehaviour {
     }
 
     void build_coach_speed_row(Transform parent) {
-        add_label(parent, "COACH PLAYBACK SPEED", new Vector2(-170f, -94f), new Vector2(300f, 22f), 12, FontStyle.Bold, muted_text_color);
+        add_label(parent, "COACH PLAYBACK SPEED", new Vector2(-170f, -72f), new Vector2(300f, 22f), 12, FontStyle.Bold, muted_text_color);
         float[] speeds = { 0.25f, 0.50f, 1.0f };
         string[] labels = { "25%", "50%", "100%" };
-        float w = 206f, h = 36f, y = -122f;
+        float w = 206f, h = 36f, y = -100f;
         for (int i = 0 ; i < speeds.Length ; ++i) {
             float spd = speeds[i];
             float x = -218f + i * 218f;
@@ -223,8 +222,8 @@ public class GhostDashboard : MonoBehaviour {
     }
 
     void build_actions_row(Transform parent) {
-        add_label(parent, "QUICK ACTIONS", new Vector2(-190f, -162f), new Vector2(260f, 22f), 12, FontStyle.Bold, muted_text_color);
-        float w = 152f, h = 38f, y = -192f;
+        add_label(parent, "QUICK ACTIONS", new Vector2(-190f, -140f), new Vector2(260f, 22f), 12, FontStyle.Bold, muted_text_color);
+        float w = 152f, h = 38f, y = -170f;
         path_toggle_button = add_button(parent, "DashPathToggle", "Path: ON", new Vector2(-243f, y), new Vector2(w, h),
                                         active_color, 13, () => coach.set_drill_path_visible(!coach.show_path_in_drill));
         path_toggle_text = path_toggle_button.GetComponentInChildren<Text>();
