@@ -132,9 +132,7 @@ public class MotionClip {
     public enum DrillSide { Auto, Forehand, Backhand }
 
     static readonly string[] preferred_clip_order = {
-        "forehand_drive", "forehand_rally", "forehand_serve",
-        "mixed_strokes",
-        "backhand_drive", "backhand_rally", "backhand_serve"
+        "forehand_drive", "backhand_drive"
     };
 
     // Load every bundled clip in Resources/GhostCoach/clips, ordered for UI display.
@@ -160,12 +158,7 @@ public class MotionClip {
             return "Coach";
         switch (clip_name) {
         case "forehand_drive": return "Forehand Drive";
-        case "forehand_rally": return "Forehand Rally";
-        case "forehand_serve": return "Forehand Serve";
         case "backhand_drive": return "Backhand Drive";
-        case "backhand_rally": return "Backhand Rally";
-        case "backhand_serve": return "Backhand Serve";
-        case "mixed_strokes": return "Mixed Strokes";
         default: return clip_name;
         }
     }

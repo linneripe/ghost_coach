@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# Converts a QTM JSON export (File > Export > To JSON, with the skeleton) to a
-# GhostCoach coach clip (the MotionClip JSON of Assets/Scripts/GhostCoach/
-# MotionClip.cs).  No Blender needed.
+# Converts a QTM JSON export (File > Export > To JSON, with the skeleton,
+# racket markers, and table corner markers) to a GhostCoach coach clip
+# (the MotionClip JSON of Assets/Scripts/GhostCoach/MotionClip.cs).
 #
-#   python3 Tools/qtm/qtm_json_to_clip.py take.json \
+#   python Tools/qtm/qtm_json_to_clip.py pro-mocap-data/backhand_drive0009.json \
 #       Assets/Resources/GhostCoach/clips/backhand_drive.json --type backhand
 #
 # Options:
@@ -13,20 +13,6 @@
 #                       this kind (default: decide from where the racket is)
 #   --min-speed V       racket speed peak in m/s that counts as a stroke (2)
 #   --start S --end E   seconds of the take to export (default: all of it)
-#   --table-distance D  hips to the middle of the table, meters (1.9)
-#   --table-center X Y  table centre on the floor in QTM coordinates, meters
-#   --table-forward DX DY  direction from the player toward the opponent
-#
-# PROVISIONAL.  The QTM export only has the skeleton, so
-#   - the racket is the hand plus an offset along the forearm, with its face
-#     assumed to point toward the opponent (forehand) or away (backhand);
-#     the racket angle is therefore NOT measured and the face angle part of
-#     the score means nothing,
-#   - the table is placed where the player's stance says (--table-distance in
-#     front of the hips along the shoulder line's normal) unless the centre and
-#     direction are given.
-# With racket and table markers in the take, use the Blender route
-# (Tools/blender) or extend this script to read them.
 #
 # QTM units are millimeters, z up.  Clips use table coordinates as in Unity:
 # origin on the floor under the middle of the table, y up, z from the player
@@ -40,7 +26,6 @@ import sys
 
 OUTPUT_RATE = 120.0
 MIN_STROKE_GAP = 0.5         # Seconds between strokes.
-RACKET_FROM_HAND = 0.12      # Meters from the hand along the forearm to the racket centre.
 HEAD_TOP_ABOVE_HEAD = 0.12   # Meters from the head joint to the top of the head.
 TABLE_HALF_LENGTH = 1.37     # Meters from player end line to middle of table.
 
@@ -107,13 +92,13 @@ def read_qtm(path):
     skeleton = data["Skeletons"][0]
     rate = float(skeleton["Timebase"]["Frequency"])
     skel_start = int(skeleton["Timebase"]["Range"]["Start"])
+    skel_end = int(skeleton["Timebase"]["Range"]["End"])
     positions = {}
     for seg in skeleton["Segments"]:
         values = seg["Parts"][0]["Values"]
         positions[seg["Name"]] = [(v[0] / 1000.0, v[1] / 1000.0, v[2] / 1000.0) for v in values]
 
     markers = {}
-    skel_end = int(skeleton["Timebase"]["Range"]["End"])
     for m in data.get("Markers", []):
         parts = m.get("Parts", [])
         if len(parts) == 1 and parts[0]["Range"]["Start"] <= skel_start and parts[0]["Range"]["End"] >= skel_end:
@@ -122,7 +107,7 @@ def read_qtm(path):
             vals = parts[0]["Values"][offset:offset + count]
             markers[m["Name"]] = [(v[0] / 1000.0, v[1] / 1000.0, v[2] / 1000.0) for v in vals]
 
-    return positions, markers, rate, data.get("Name", ""), data.get("MeasurementCreation", "")
+    return positions, markers, rate, data.get("MeasurementCreation", "")
 
 
 def sampled(track, rate, t):
@@ -142,12 +127,9 @@ def main():
     p.add_argument("--min-speed", type=float, default=2.0)
     p.add_argument("--start", type=float)
     p.add_argument("--end", type=float)
-    p.add_argument("--table-distance", type=float, default=1.9)
-    p.add_argument("--table-center", type=float, nargs=2)
-    p.add_argument("--table-forward", type=float, nargs=2)
     args = p.parse_args()
 
-    seg, markers, rate, qtm_name, recorded = read_qtm(args.input)
+    seg, markers, rate, recorded = read_qtm(args.input)
     for name in JOINTS:
         if name != "HeadTop_End" and name not in seg:
             sys.exit("The skeleton has no joint named %s (it has %s ...)" % (name, ", ".join(list(seg)[:8])))
@@ -155,7 +137,6 @@ def main():
     duration = (frames_in - 1) / rate
     start = args.start if args.start is not None else 0.0
     end = min(args.end if args.end is not None else duration, duration)
-    side = "Left" if args.left else "Right"
     side_short = "L" if args.left else "R"
     up = (0.0, 0.0, 1.0)
 
@@ -166,53 +147,40 @@ def main():
         return sampled(markers[name], rate, t)
 
     def body_right(t):
-        # Horizontal direction from the left to the right shoulder.
         r = sub(at("RightArm", t), at("LeftArm", t))
         return unit((r[0], r[1], 0.0))
 
-    # Table frame: explicit args, else table corner markers, else stance.
+    # Table frame from the two corner markers on the player's end of the table.
+    table_pair = next((pair for pair in (("TableL", "TableR"), ("b1", "b2"), ("t1", "t2"), ("bord0", "bord1"))
+                       if pair[0] in markers and pair[1] in markers), None)
+    if table_pair is None:
+        sys.exit("Missing table corner markers (expected TableL/TableR, b1/b2, t1/t2, or bord0/bord1) in %s." % args.input)
+
+    wrist_in_name, wrist_out_name = "x_%sWristIn" % side_short, "x_%sWristOut" % side_short
+    racket_names = next((triple for triple in (("Racket1", "Racket2", "Racket3"), ("p1", "p2", "p3"))
+                         if all(k in markers for k in triple)), None)
+    if racket_names is None or wrist_in_name not in markers or wrist_out_name not in markers:
+        sys.exit("Missing racket markers (Racket1-3 or p1-3) or wrist markers (%s/%s) in %s."
+                 % (wrist_in_name, wrist_out_name, args.input))
+
     steps = int((end - start) * 10)
-    hips_sum, forward_sum = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)
+    hips_sum = (0.0, 0.0, 0.0)
     for i in range(steps + 1):
-        t = start + i * 0.1
-        hips_sum = add(hips_sum, at("Hips", t))
-        forward_sum = add(forward_sum, cross(up, body_right(t)))
+        hips_sum = add(hips_sum, at("Hips", start + i * 0.1))
     hips_mean = mul(hips_sum, 1.0 / (steps + 1))
 
-    table_pair = next((pair for pair in (("TableL", "TableR"), ("b1", "b2"), ("bord0", "bord1"))
-                       if pair[0] in markers and pair[1] in markers), None)
-    if args.table_forward:
-        forward = unit((args.table_forward[0], args.table_forward[1], 0.0))
-        right = cross(forward, up)
-        origin = (args.table_center[0], args.table_center[1], 0.0) if args.table_center else (
-            hips_mean[0] + forward[0] * args.table_distance,
-            hips_mean[1] + forward[1] * args.table_distance, 0.0)
-        table_source = "given" if args.table_center else "from the stance, provisional"
-    elif args.table_center:
-        forward = unit((forward_sum[0], forward_sum[1], 0.0))
-        right = cross(forward, up)
-        origin = (args.table_center[0], args.table_center[1], 0.0)
-        table_source = "given"
-    elif table_pair is not None:
-        t_mid = 0.5 * (start + end)
-        c0, c1 = marker_at(table_pair[0], t_mid), marker_at(table_pair[1], t_mid)
-        mid = mul(add(c0, c1), 0.5)
-        along = unit((c1[0] - c0[0], c1[1] - c0[1], 0.0))
-        forward = (-along[1], along[0], 0.0)
-        if dot(sub(hips_mean, mid), forward) > 0:
-            forward = mul(forward, -1.0)
-        right = cross(forward, up)
-        center = add(mid, mul(forward, TABLE_HALF_LENGTH))
-        origin = (center[0], center[1], 0.0)
-        table_source = "from %s/%s markers" % table_pair
-    else:
-        forward = unit((forward_sum[0], forward_sum[1], 0.0))
-        right = cross(forward, up)
-        origin = (hips_mean[0] + forward[0] * args.table_distance,
-                  hips_mean[1] + forward[1] * args.table_distance, 0.0)
-        table_source = "from the stance, provisional"
-    print("INFO table centre %.2f %.2f forward %.2f %.2f (%s)" % (
-        origin[0], origin[1], forward[0], forward[1], table_source))
+    t_mid = 0.5 * (start + end)
+    c0, c1 = marker_at(table_pair[0], t_mid), marker_at(table_pair[1], t_mid)
+    mid = mul(add(c0, c1), 0.5)
+    along = unit((c1[0] - c0[0], c1[1] - c0[1], 0.0))
+    forward = (-along[1], along[0], 0.0)
+    if dot(sub(hips_mean, mid), forward) > 0:
+        forward = mul(forward, -1.0)
+    right = cross(forward, up)
+    center = add(mid, mul(forward, TABLE_HALF_LENGTH))
+    origin = (center[0], center[1], 0.0)
+    print("INFO table centre %.2f %.2f forward %.2f %.2f (from %s/%s markers)" % (
+        origin[0], origin[1], forward[0], forward[1], table_pair[0], table_pair[1]))
 
     def point(w):
         d = sub(w, origin)
@@ -221,52 +189,42 @@ def main():
     def direction(w):
         return (dot(w, right), w[2], dot(w, forward))
 
-    # Racket pose: from 3 racket markers + wrist markers when present, else forearm offset.
-    wrist_in_name, wrist_out_name = "x_%sWristIn" % side_short, "x_%sWristOut" % side_short
-    racket_names = next((triple for triple in (("Racket1", "Racket2", "Racket3"), ("p1", "p2", "p3"))
-                         if all(k in markers for k in triple)), None)
-    has_racket_markers = (racket_names is not None and wrist_in_name in markers and wrist_out_name in markers)
+    # Racket pose from the 3 blade markers and wrist orientation.
+    p0 = [marker_at(name, start) for name in racket_names]
+    pairs = sorted([(length(sub(p0[i], p0[j])), i, j) for i in range(3) for j in range(i + 1, 3)], reverse=True)
+    _, side_a, side_b = pairs[0]
+    mid_marker = 3 - side_a - side_b
 
-    if has_racket_markers:
-        p0 = [marker_at(name, start) for name in racket_names]
-        pairs = sorted([(length(sub(p0[i], p0[j])), i, j) for i in range(3) for j in range(i + 1, 3)], reverse=True)
-        _, side_a, side_b = pairs[0]
-        mid_marker = 3 - side_a - side_b
+    def raw_racket_pose(t, tip_s, norm_s):
+        m = [marker_at(racket_names[k], t) for k in range(3)]
+        c = mul(add(m[side_a], m[side_b]), 0.5)
+        tip = mul(unit(sub(m[mid_marker], c)), tip_s)
+        across = unit(sub(m[side_b], m[side_a]))
+        norm = mul(unit(cross(across, tip)), norm_s)
+        return c, tip, norm
 
-        def raw_racket_pose(t, tip_s, norm_s):
-            m = [marker_at(racket_names[k], t) for k in range(3)]
-            c = mul(add(m[side_a], m[side_b]), 0.5)
-            tip = mul(unit(sub(m[mid_marker], c)), tip_s)
-            across = unit(sub(m[side_b], m[side_a]))
-            norm = mul(unit(cross(across, tip)), norm_s)
-            return c, tip, norm
+    tip_votes = norm_votes = 0
+    for i in range(steps + 1):
+        t = start + i * 0.1
+        c, tip, _ = raw_racket_pose(t, 1.0, 1.0)
+        w = mul(add(marker_at(wrist_in_name, t), marker_at(wrist_out_name, t)), 0.5)
+        if length(sub(c, w)) <= 0.6:
+            tip_votes += 1 if dot(tip, sub(c, w)) > 0 else -1
+    tip_sign = 1.0 if tip_votes >= 0 else -1.0
+    for i in range(steps + 1):
+        t = start + i * 0.1
+        c, tip, norm = raw_racket_pose(t, tip_sign, 1.0)
+        w_in, w_out = marker_at(wrist_in_name, t), marker_at(wrist_out_name, t)
+        if length(sub(c, mul(add(w_in, w_out), 0.5))) <= 0.6:
+            thumb_up = unit(sub(w_in, w_out))
+            palm = cross(tip, thumb_up) if args.left else cross(thumb_up, tip)
+            norm_votes += 1 if dot(norm, palm) > 0 else -1
+    normal_sign = 1.0 if norm_votes >= 0 else -1.0
+    print("INFO racket from %s (%d/%d tip votes, %d norm votes)" % (
+        "/".join(racket_names), tip_votes, steps + 1, norm_votes))
 
-        tip_votes = norm_votes = 0
-        for i in range(steps + 1):
-            t = start + i * 0.1
-            c, tip, _ = raw_racket_pose(t, 1.0, 1.0)
-            w = mul(add(marker_at(wrist_in_name, t), marker_at(wrist_out_name, t)), 0.5)
-            if length(sub(c, w)) <= 0.6:
-                tip_votes += 1 if dot(tip, sub(c, w)) > 0 else -1
-        tip_sign = 1.0 if tip_votes >= 0 else -1.0
-        for i in range(steps + 1):
-            t = start + i * 0.1
-            c, tip, norm = raw_racket_pose(t, tip_sign, 1.0)
-            w_in, w_out = marker_at(wrist_in_name, t), marker_at(wrist_out_name, t)
-            if length(sub(c, mul(add(w_in, w_out), 0.5))) <= 0.6:
-                thumb_up = unit(sub(w_in, w_out))
-                palm = cross(tip, thumb_up) if args.left else cross(thumb_up, tip)
-                norm_votes += 1 if dot(norm, palm) > 0 else -1
-        normal_sign = 1.0 if norm_votes >= 0 else -1.0
-        print("INFO racket from markers (%d/%d tip votes, %d norm votes)" % (tip_votes, steps + 1, norm_votes))
-
-        def racket_pose(t):
-            return raw_racket_pose(t, tip_sign, normal_sign)
-    else:
-        def racket_pose(t):
-            hand, fore = at(side + "Hand", t), at(side + "ForeArm", t)
-            tip = unit(sub(hand, fore))
-            return add(hand, mul(tip, RACKET_FROM_HAND)), tip, None
+    def racket_pose(t):
+        return raw_racket_pose(t, tip_sign, normal_sign)
 
     # Strokes from racket speed peaks.
     dt = 0.01
@@ -289,11 +247,6 @@ def main():
         print("INFO stroke t %6.2f  %-8s speed %.1f m/s" % (s["t"], s["type"], s["speed"]))
     print("INFO %d strokes in %.1f s" % (len(strokes), end - start))
 
-    def kind_at(t):
-        if args.type or not strokes:
-            return args.type or "forehand"
-        return min(strokes, key=lambda s: abs(s["t"] - t))["type"]
-
     # Frames at the output rate.
     frames = []
     count = int((end - start) * OUTPUT_RATE)
@@ -311,12 +264,7 @@ def main():
         body_forward = direction(cross(up, body_right(t)))
         center_w, tip_w, norm_w = racket_pose(t)
         y = unit(direction(tip_w))
-        if norm_w is not None:
-            normal = unit(direction(norm_w))
-        else:
-            # Forehand side of the blade faces the opponent in a forehand stroke
-            # and away from the opponent in a backhand stroke (assumed).
-            normal = (0.0, 0.0, 1.0 if kind_at(t) == "forehand" else -1.0)
+        normal = unit(direction(norm_w))
         z = unit(sub(mul(normal, -1.0), mul(y, dot(mul(normal, -1.0), y))))
         x = cross(y, z)
         frames.append({

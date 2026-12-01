@@ -1,22 +1,15 @@
 # QTM tools
 
-`qtm_json_to_clip.py` turns a QTM JSON export of a take (the skeleton) into a
-coach clip for GhostCoach, without Blender.  See the comment at the top of the
-script for options.
+`qtm_json_to_clip.py` turns a QTM JSON export of a take (skeleton, 3 racket markers, wrist markers, and 2 table corner markers) into a coach clip for GhostCoach, without Blender. See the comment at the top of the script for options.
 
 ```
-python3 Tools/qtm/qtm_json_to_clip.py pro-mocap-data/backhand_drive0008.json \
+python Tools/qtm/qtm_json_to_clip.py pro-mocap-data/backhand_drive0009.json \
     Assets/Resources/GhostCoach/clips/backhand_drive.json --type backhand
 ```
 
-The QTM file needs the skeleton (File > Export > To JSON). The clip has the
-body joints, the head, a racket and the strokes, all in table coordinates.
+The QTM file needs:
+- the skeleton (`Skeletons`)
+- the racket markers (`Racket1-3` or `p1-3`) and wrist markers (`x_RWristIn`/`x_RWristOut`, or `L` for left-handed)
+- the table corner markers (`TableL`/`TableR`, `b1`/`b2`, `t1`/`t2`, or `bord0`/`bord1`)
 
-**Provisional.** A skeleton-only export has no racket and no table:
-- the racket is the hand plus an offset along the forearm, and its face angle
-  is assumed, so the face angle part of the score is not meaningful;
-- the table is placed in front of the player's stance (`--table-distance`),
-  or where `--table-center` and `--table-forward` say.
-
-With the racket (3 markers) and the table corners (2 markers) in the take, use
-the Blender route in `Tools/blender`, or extend this script to read them.
+The clip contains the body joints, head, racket pose, and detected strokes in table coordinates.
