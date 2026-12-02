@@ -694,6 +694,34 @@ public static class DesktopSmokeTest {
                   "the Titta button leaves the coach alone: no feed, no robot, no scoring");
             save_view(rig.head_camera.transform.position, coach.panel.button_center("mode drill"), 55f,
                       "Logs/smoke_stroke_panel_modes.png");
+            panel_ray(coach, "ball pattern");
+            next_phase();
+        }
+        else if (phase == 30 && t > 0.2f) {
+            GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
+            coach.OnGhostPanelClick();
+            check(play.balls.current_pattern == "orange striped", "ball pattern cycles to orange striped");
+            coach.OnGhostPanelClick();
+            check(play.balls.current_pattern == "two-tone", "ball pattern cycles to two-tone");
+            coach.OnGhostPanelClick();
+            check(play.balls.current_pattern == "spin dots", "ball pattern cycles to spin dots");
+            Material dots_mat = play.balls.ball.GetComponent<MeshRenderer>().sharedMaterial;
+            check(dots_mat != null && dots_mat.mainTexture != null, "spin dots pattern applies procedural texture");
+            check(ExperimentState.load().ball_pattern == "spin dots", "ball pattern persists in ExperimentState");
+            panel_ray(coach, "ball trail");
+            next_phase();
+        }
+        else if (phase == 31 && t > 0.2f) {
+            GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
+            coach.OnGhostPanelClick();
+            TrailRenderer tr = play.balls.ball.GetComponent<TrailRenderer>();
+            check(play.balls.trail_enabled && tr != null && tr.enabled, "ball trail button enables TrailRenderer");
+            check(ExperimentState.load().ball_trail, "ball trail persists in ExperimentState");
+            play.balls.ball.set_motion(new BallState(play.balls.ball, Time.time, Vector3.zero, new Vector3(0f, 0f, 5f), new Vector3(300f, 0f, 0f)));
+            Color head = tr.colorGradient.colorKeys[0].color;
+            check(head.r > head.b, "topspin tints trail toward warm orange-red (" + head + ")");
+            coach.OnGhostPanelClick();
+            check(!play.balls.trail_enabled && !tr.enabled, "ball trail button toggles off");
             finish();
         }
     }

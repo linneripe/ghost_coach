@@ -150,6 +150,7 @@ public class BallFeeder : MonoBehaviour {
         last_launch_velocity = velocity;
 
         b.set_motion(new BallState(b, Time.time, spawn, velocity, angular_velocity));
+        play.balls.clear_trail(b);
         play.start_ball_feed(b);
         fed_count += 1;
         return b;

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -33,6 +33,40 @@ public class Ball : MonoBehaviour {
 		float a = Mathf.Rad2Deg * time_step * bs.angular_velocity.magnitude;  // Rotation in degrees.
 		Vector3 axis = bs.angular_velocity.normalized;
 		transform.rotation = Quaternion.AngleAxis (a, axis) * transform.rotation;
+
+		update_trail_color(bs);
+	}
+
+	public void update_trail_color(BallState bs) {
+		TrailRenderer tr = GetComponent<TrailRenderer>();
+		if (tr == null || !tr.enabled)
+			return;
+		Vector3 s = bs.angular_velocity * radius;
+		float spin = s.magnitude;
+		float intensity = Mathf.Clamp01(spin / 8f);
+		Color spin_color = new Color(0.75f, 0.35f, 1f); // Sidespin / other.
+		if (spin > 0.05f) {
+			Vector3 horiz_vel = new Vector3(bs.velocity.x, 0f, bs.velocity.z);
+			Vector3 ref_dir = (horiz_vel.sqrMagnitude > 0.01f ? horiz_vel.normalized : bs.velocity.normalized);
+			if (ref_dir.sqrMagnitude > 0.01f) {
+				Vector3 topspin_axis = Vector3.Cross(Vector3.up, ref_dir).normalized;
+				float ts = Vector3.Dot(s, topspin_axis);
+				float side = Mathf.Abs(Vector3.Dot(s, Vector3.up));
+				if (Mathf.Abs(ts) >= side) {
+					spin_color = (ts >= 0f
+						? new Color(1f, 0.35f, 0.1f)    // Topspin: warm orange-red.
+						: new Color(0.15f, 0.72f, 1f)); // Backspin: cool cyan-blue.
+				}
+			}
+		}
+		Color tint = Color.Lerp(Color.white, spin_color, intensity);
+		float head_alpha = Mathf.Lerp(0.35f, 0.92f, intensity);
+		Gradient g = new Gradient();
+		g.SetKeys(
+			new GradientColorKey[] { new GradientColorKey(tint, 0f), new GradientColorKey(tint, 1f) },
+			new GradientAlphaKey[] { new GradientAlphaKey(head_alpha, 0f), new GradientAlphaKey(0f, 1f) }
+		);
+		tr.colorGradient = g;
 	}
 
 	public BallState move_ball(float delta_t) {

@@ -184,6 +184,7 @@ public class Play : MonoBehaviour {
     public void hold_ball(Hand hand) {
         Ball b = balls.new_ball ();
         hand.hold_ball (b);
+        balls.clear_trail(b);
         ball_in_play = b;
         play_state = player_to_serve;
         robot.new_rally();
@@ -197,6 +198,7 @@ public class Play : MonoBehaviour {
     public Ball start_robot_serve() {
         play_state = robot_to_serve;
         Ball ball = balls.new_ball ();
+        balls.clear_trail(ball);
         ball_in_play = ball;
 	record_tracks(true);
         return ball;

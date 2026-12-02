@@ -172,7 +172,12 @@ public class GhostCoach : MonoBehaviour {
         GhostVisuals.round_racket = config.round_racket;
         GhostVisuals.make_racket_round(play.paddle_hand.held_paddle.transform);
         GhostVisuals.make_racket_round(play.robot.paddle.transform);
-        hand_visuals.apply_hidden(ExperimentState.load().hide_hand_visuals);
+        ExperimentState saved_state = ExperimentState.load();
+        hand_visuals.apply_hidden(saved_state.hide_hand_visuals);
+        if (play.balls != null) {
+            play.balls.set_ball_coloring(saved_state.ball_pattern);
+            play.balls.set_ball_trail(saved_state.ball_trail);
+        }
         if (play.billboard != null)
             message_plate = MessagePlate.attach(play.billboard);
         // The clips shipped with the app, one per stroke.  If none of them is
@@ -587,6 +592,36 @@ public class GhostCoach : MonoBehaviour {
         state.save();
         show_message(hide ? "Racket och boll i handen dolda" : "Racket och boll i handen visas");
         experiment.log_event("hand_visuals", hide ? "hidden" : "shown");
+    }
+
+    public void cycle_ball_pattern() {
+        if (play == null || play.balls == null)
+            return;
+        int idx = System.Array.IndexOf(Balls.pattern_ids, play.balls.current_pattern);
+        int next = (idx + 1) % Balls.pattern_ids.Length;
+        string id = Balls.pattern_ids[next];
+        play.balls.set_ball_coloring(id);
+        ExperimentState state = ExperimentState.load();
+        state.ball_pattern = id;
+        state.save();
+        show_message("Bollmönster: " + Balls.pattern_labels[next]);
+        if (experiment != null)
+            experiment.log_event("ball_pattern", id);
+        refresh_panel();
+    }
+
+    public void toggle_ball_trail() {
+        if (play == null || play.balls == null)
+            return;
+        bool enabled = !play.balls.trail_enabled;
+        play.balls.set_ball_trail(enabled);
+        ExperimentState state = ExperimentState.load();
+        state.ball_trail = enabled;
+        state.save();
+        show_message("Bollspår: " + (enabled ? "På" : "Av"));
+        if (experiment != null)
+            experiment.log_event("ball_trail", enabled ? "on" : "off");
+        refresh_panel();
     }
 
     public void change_speed() {

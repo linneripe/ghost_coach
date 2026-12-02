@@ -48,11 +48,11 @@ public class StrokePanel : MonoBehaviour {
         public System.Action action;
     }
 
-    const float width = 0.62f, height = 0.96f;
+    const float width = 0.62f, height = 1.08f;
     List<Item> items = new List<Item>();
     List<Item> stroke_items = new List<Item>();
     List<Item> mode_items = new List<Item>();
-    Item speed_item, ball_speed_item;
+    Item speed_item, ball_speed_item, ball_pattern_item, ball_trail_item;
     static readonly string[] ball_speed_names = { "Långsam", "Medel", "Snabb" };
     Renderer speed_fill, pointer_glow;
     Rect speed_track;
@@ -165,6 +165,13 @@ public class StrokePanel : MonoBehaviour {
         for (int i = 0 ; i < mode_items.Count ; ++i)
             mode_items[i].selected = (i == (int)coach.training_mode);
         ball_speed_item.text.text = ball_speed_names[Mathf.Clamp(coach.ball_speed_level, 0, ball_speed_names.Length - 1)];
+        if (play != null && play.balls != null) {
+            int p_idx = System.Array.IndexOf(Balls.pattern_ids, play.balls.current_pattern);
+            ball_pattern_item.text.text = Balls.pattern_labels[Mathf.Clamp(p_idx, 0, Balls.pattern_labels.Length - 1)];
+            ball_pattern_item.selected = (p_idx > 0);
+            ball_trail_item.text.text = (play.balls.trail_enabled ? "På" : "Av");
+            ball_trail_item.selected = play.balls.trail_enabled;
+        }
         title.text = (open ? "Välj slag" : "Slag");
         float speed = coach.coach_ghost.speed;
         speed_item.text.text = Mathf.RoundToInt(100f * speed) + " %";
@@ -205,7 +212,8 @@ public class StrokePanel : MonoBehaviour {
             if (item.glow != null)
                 item.glow.enabled = (item.selected && item.enabled);
             item.text.color = text;
-            if (item.sub != null && item != speed_item && item != ball_speed_item)
+            if (item.sub != null && item != speed_item && item != ball_speed_item
+                && item != ball_pattern_item && item != ball_trail_item)
                 item.sub.color = text;
         }
     }
@@ -348,11 +356,11 @@ public class StrokePanel : MonoBehaviour {
         rect_shape("panel edge", 0f, 0f, width, height, 0.05f, new Color(0.40f, 0.44f, 0.52f, 0.95f), 3000, 0.0045f);
         rect_shape("panel surface", 0f, 0f, width - 0.006f, height - 0.006f, 0.047f, new Color(0.065f, 0.08f, 0.115f, 0.97f), 3001, 0.004f);
 
-        title = make_text("Slag", new Vector3(-0.255f, 0.415f, -0.004f), 0.0044f);
+        title = make_text("Slag", new Vector3(-0.255f, 0.475f, -0.004f), 0.0044f);
         title.fontStyle = FontStyle.Bold;
         title.anchor = TextAnchor.MiddleLeft;
         title.alignment = TextAlignment.Left;
-        divider(0.373f, 0.54f, 3003);
+        divider(0.433f, 0.54f, 3003);
 
         // The four strokes in a grid: forehand on the paddle hand's side,
         // backhand on the other, the plain stroke over the drive.
@@ -362,7 +370,7 @@ public class StrokePanel : MonoBehaviour {
             bool backhand = (i >= 2);
             float side = (backhand != left_handed ? -1f : 1f);    // Seen from the player.
             float x = side * 0.1375f;
-            float y = (i % 2 == 0 ? 0.287f : 0.142f);
+            float y = (i % 2 == 0 ? 0.347f : 0.202f);
             Item item = make_tile("stroke " + coach.strokes[i].id, new Rect(x - 0.1275f, y - 0.065f, 0.255f, 0.13f),
                                   coach.strokes[i].label, 0.0036f, () => coach.choose_stroke(index));
             item.glow = shape("glow", GlassStyle.rounded(0.255f, 0.13f, 0.024f, 0.03f), x, y, 0.255f + 0.06f, 0.13f + 0.06f,
@@ -376,16 +384,16 @@ public class StrokePanel : MonoBehaviour {
         for (int i = 0 ; i < 3 ; ++i) {
             GhostCoach.TrainingMode mode = (GhostCoach.TrainingMode)i;
             float x = (i - 1) * 0.18f;
-            Item item = make_tile(modes[i, 0], new Rect(x - 0.085f, 0.018f - 0.05f, 0.17f, 0.10f), modes[i, 1], 0.0036f,
+            Item item = make_tile(modes[i, 0], new Rect(x - 0.085f, 0.078f - 0.05f, 0.17f, 0.10f), modes[i, 1], 0.0036f,
                                   () => coach.select_training_mode(mode));
-            item.glow = shape("glow", GlassStyle.rounded(0.17f, 0.10f, 0.024f, 0.03f), x, 0.018f, 0.17f + 0.06f, 0.10f + 0.06f,
+            item.glow = shape("glow", GlassStyle.rounded(0.17f, 0.10f, 0.024f, 0.03f), x, 0.078f, 0.17f + 0.06f, 0.10f + 0.06f,
                               new Color(accent.r, accent.g, accent.b, 0.55f), 3006, 0.003f);
             mode_items.Add(item);
         }
 
         // Coach speed: the label, the value and a bar showing how fast the coach
         // plays.  Then the ball speed, and the way out.
-        float row = -0.105f;
+        float row = -0.045f;
         speed_item = make_tile("speed", new Rect(-0.265f, row - 0.055f, 0.17f, 0.11f), "100 %", 0.0034f,
                                () => coach.change_speed());
         speed_item.text.anchor = TextAnchor.MiddleRight;
@@ -414,18 +422,36 @@ public class StrokePanel : MonoBehaviour {
         close.primary = true;
         close.text.fontStyle = FontStyle.Bold;
 
+        // Ball pattern (for spin visibility) and live ball trail toggle.
+        float row2 = -0.165f;
+        ball_pattern_item = make_tile("ball pattern", new Rect(-0.265f, row2 - 0.05f, 0.260f, 0.10f), "Vit", 0.0033f,
+                                      () => coach.cycle_ball_pattern());
+        ball_pattern_item.text.fontStyle = FontStyle.Bold;
+        ball_pattern_item.sub.text = "Bollmönster";
+        ball_pattern_item.sub.color = soft_text;
+        ball_pattern_item.text.transform.localPosition = new Vector3(ball_pattern_item.rect.center.x, ball_pattern_item.rect.center.y - 0.010f, -0.004f);
+        ball_pattern_item.sub.transform.localPosition = new Vector3(ball_pattern_item.rect.center.x, ball_pattern_item.rect.center.y + 0.025f, -0.004f);
+
+        ball_trail_item = make_tile("ball trail", new Rect(0.005f, row2 - 0.05f, 0.260f, 0.10f), "Av", 0.0033f,
+                                    () => coach.toggle_ball_trail());
+        ball_trail_item.text.fontStyle = FontStyle.Bold;
+        ball_trail_item.sub.text = "Bollspår";
+        ball_trail_item.sub.color = soft_text;
+        ball_trail_item.text.transform.localPosition = new Vector3(ball_trail_item.rect.center.x, ball_trail_item.rect.center.y - 0.010f, -0.004f);
+        ball_trail_item.sub.transform.localPosition = new Vector3(ball_trail_item.rect.center.x, ball_trail_item.rect.center.y + 0.025f, -0.004f);
+
         // What the buttons on the controllers do, and how to get the panel back.
-        rect_shape("controls box", 0f, -0.3225f, 0.54f, 0.235f, 0.03f, new Color(0.035f, 0.045f, 0.07f, 1f), 3004, 0.0035f);
-        TextMesh heading = make_text("KONTROLLER", new Vector3(-0.245f, -0.2375f, -0.004f), 0.0025f);
+        rect_shape("controls box", 0f, -0.3825f, 0.54f, 0.235f, 0.03f, new Color(0.035f, 0.045f, 0.07f, 1f), 3004, 0.0035f);
+        TextMesh heading = make_text("KONTROLLER", new Vector3(-0.245f, -0.2975f, -0.004f), 0.0025f);
         heading.anchor = TextAnchor.MiddleLeft;
         heading.alignment = TextAlignment.Left;
         heading.color = muted;
-        divider(-0.2575f, 0.49f, 3005);
-        hint("Nästa läge", "A", -0.1325f, -0.2975f, 0.255f);
-        hint("Coach", "B", 0.1325f, -0.2975f, 0.255f);
-        hint("Hastighet", "Spak", -0.1325f, -0.3535f, 0.255f);
-        hint("Boll", "Avtryckare", 0.1325f, -0.3535f, 0.255f);
-        hint("Menyn, byta slag", "Y", 0f, -0.4095f, 0.52f);
+        divider(-0.3175f, 0.49f, 3005);
+        hint("Nästa läge", "A", -0.1325f, -0.3575f, 0.255f);
+        hint("Coach", "B", 0.1325f, -0.3575f, 0.255f);
+        hint("Hastighet", "Spak", -0.1325f, -0.4135f, 0.255f);
+        hint("Boll", "Avtryckare", 0.1325f, -0.4135f, 0.255f);
+        hint("Menyn, byta slag", "Y", 0f, -0.4695f, 0.52f);
 
         laser = GhostVisuals.line("panel laser", laser_material, 0.003f, transform);
         dot = GhostVisuals.primitive(PrimitiveType.Sphere, "panel laser dot", laser_material, transform);

@@ -105,6 +105,8 @@ public class ExperimentState {
     // The player's choice to hide the racket and ball in the hand, kept
     // between launches.
     public bool hide_hand_visuals = false;
+    public string ball_pattern = "white";
+    public bool ball_trail = false;
 
     const string file_name = "state.json";
 
