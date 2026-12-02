@@ -17,28 +17,22 @@ public class Serves : MonoBehaviour {
 
     void add_fixed_serves() {
         List<Serve> s = serves;
-        Vector3 fhtp = new Vector3 (-0.5f, 0.8f, 2f); // Toss from forehand side.
-        Vector3 bhtp = new Vector3 (0.5f, 0.8f, 2f); // Toss from backhand side.
+        Vector3 fhtp = new Vector3 (-0.5f, 0.8f, 1.7f); // Toss from forehand side.
+        Vector3 bhtp = new Vector3 (0.5f, 0.8f, 1.7f); // Toss from backhand side.
         Vector3 tv = new Vector3 (0, 4, 0);
         float r = 0.02f;
-        float volley_height = 0.8f;
-        Toss vtoss = new Toss (fhtp, tv, volley_height);
-        float hit_height = 1.0f;
+        float hit_height = 1.15f;
         Toss fhtoss = new Toss (fhtp, tv, hit_height);
         Toss bhtoss = new Toss (bhtp, tv, hit_height);
-        s.Add (new Serve ("Forehand long topspin", fhtoss, new Vector3 (2f, -1f, -7f), -5f/r));
-        s.Add (new Serve ("Forehand long topspin line", bhtoss, new Vector3 (0f, -1f, -7f), -5f/r));
-        s.Add (new Serve ("Backhand long topspin", bhtoss, new Vector3 (-2f, -1f, -7f), -5f/r));
-        s.Add (new Serve ("Backhand long topspin line", fhtoss, new Vector3 (0f, -1f, -7f), -5f/r));
-        s.Add (new Serve ("Forehand short backspin", fhtoss, new Vector3 (2f, -1.1f, -6f), 5f/r));
-        s.Add (new Serve ("Forehand short backspin line", bhtoss, new Vector3 (0f, -1.2f, -6f), 5f/r));
-        s.Add (new Serve ("Backhand short backspin", bhtoss, new Vector3 (-2f, -1.3f, -6f), 5f/r));
-        s.Add (new Serve ("Backhand short backspin line",fhtoss, new Vector3 (0f, -1.2f, -6f), 5f/r));
+        s.Add (new Serve ("Forehand long topspin", fhtoss, new Vector3 (2.2f, -1.8f, -7f), -5f/r));
+        s.Add (new Serve ("Forehand long topspin line", bhtoss, new Vector3 (0f, -1.8f, -7f), -5f/r));
+        s.Add (new Serve ("Backhand long topspin", bhtoss, new Vector3 (-2.2f, -1.8f, -7f), -5f/r));
+        s.Add (new Serve ("Backhand long topspin line", fhtoss, new Vector3 (0f, -1.8f, -7f), -5f/r));
+        s.Add (new Serve ("Forehand short backspin", fhtoss, new Vector3 (2.2f, -2.3f, -7f), 3.5f/r));
+        s.Add (new Serve ("Forehand short backspin line", bhtoss, new Vector3 (0f, -2.3f, -7f), 3.5f/r));
+        s.Add (new Serve ("Backhand short backspin", bhtoss, new Vector3 (-2.2f, -2.3f, -7f), 3.5f/r));
+        s.Add (new Serve ("Backhand short backspin line", fhtoss, new Vector3 (0f, -2.3f, -7f), 3.5f/r));
         random_serve_max = s.Count;
-        s.Add (new Serve ("Forehand topspin volley", vtoss, new Vector3 (2f, 3f, -6f), -5f/r));
-        s.Add (new Serve ("Backhand topspin volley", vtoss, new Vector3 (0f, 3f, -6f), -5f/r));
-        s.Add (new Serve ("Forehand backspin volley", vtoss, new Vector3 (2f, 3f, -6f), 5f/r));
-        s.Add (new Serve ("Backhand backspin volley", vtoss, new Vector3 (0f, 3f, -5f), 5f/r));
     }
 
     void OnApplicationQuit()
