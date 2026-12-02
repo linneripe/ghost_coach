@@ -9,14 +9,17 @@ https://github.com/user-attachments/assets/65bbd361-80c7-4f36-8441-1f453e02a7d6
 
 Ghost Coach is a table tennis training mode. A semi-transparent ghost coach, recorded with motion capture, shows a stroke over and over, and you practise it. The coach stands on the table's centre line and swings in the air (it never touches the ball). You stand beside it, facing the same way, so you see the stroke from your own point of view.
 
-### Choose a stroke: the panel
+### Choose a mode, stroke, and settings: the panel
 
-A panel hangs in the air beside the table, on the side away from the coach. Turn the **laser** on with the left controller's **Y** (**M** on the keyboard), point at a button with the paddle hand's controller and press its **trigger** (with the mouse and a left click on the computer). **Klar** turns the laser off; the panel stays where it is.
+A panel hangs in the air beside the table, on the side away from the coach. Turn the **laser** on with the left controller's **Y** (**M** on the keyboard), point at a control with the paddle hand's controller and press its **trigger** (with the mouse and a left click on the computer). **Klar** turns the laser off; the panel stays where it is.
 
-- **Slag:** Forehand, Forehand drive, Backhand, Backhand drive. A stroke without a recording is grey ("ingen tagning ännu"). The chosen stroke glows.
-- **Titta / Öva / Rally:** the mode, see below.
-- **Coach:** how fast the coach plays, 100 %, 50 % or 25 % (click to step).
-- **Boll:** how fast the balls come, Långsam, Medel or Snabb (click to step; it also sets the robot's speed).
+- **Spelläge (top-most):** **Titta** (watch the coach), **Öva** (ball feeding), or **Rally** (play against the robot).
+- **Träning tab:**
+  - **Slagtyp:** Forehand, Forehand drive, Backhand, Backhand drive (selectable in **Titta** and **Öva**; hidden in **Rally**). A stroke without a recording is grey ("ingen tagning ännu").
+  - **Träningsinställningar:** **Coach-hastighet** (100 %, 50 % or 25 %), **Bollhastighet** (Långsam, Medel or Snabb), and **Visa coach** (show/hide the ghost coach).
+- **Övrigt tab:**
+  - **Boll & Visuellt:** **Bollmönster** (Vit, Randig, Tvåfärgad, Spinnprickar), **Bollspår** (spin-colored trail on/off), and **Racket & boll i hand** (hide/show in mixed reality).
+  - **Spelhand:** **Vänsterhänt** or **Högerhänt**.
 - **Klar:** turn the laser off.
 
 ### The three modes

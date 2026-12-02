@@ -17,13 +17,13 @@ This file describes the gameplay, training modes, and features implemented in th
 
 Ghost Coach is a training system built on top of the table tennis simulation. A semi-transparent ghost coach, recorded with motion capture, shows a stroke in a loop. The coach stands on the table's centre line and swings in the air; it never touches the ball. The player stands beside it, facing the same way.
 
-### Choosing a stroke
+### Choosing a mode, stroke, and settings
 
-A panel hangs in the air beside the table. The player turns a laser on (left controller **Y**, **M** on the keyboard), points at a button and clicks with the paddle hand's trigger. The panel has:
-- the four strokes: **Forehand**, **Forehand drive**, **Backhand**, **Backhand drive** (a stroke without a recording is grey),
-- the mode: **Titta**, **Öva**, **Rally**,
-- the coach's speed (**100%**, **50%**, **25%**) and the balls' speed (**Långsam**, **Medel**, **Snabb**),
-- **Klar**, which turns the laser off.
+A panel hangs in the air beside the table. The player turns a laser on (left controller **Y**, **M** on the keyboard), points at a button and clicks with the paddle hand's trigger. The panel is segmented into:
+- **Spelläge (top-most):** **Titta**, **Öva**, **Rally**
+- **Träning tab:** **Slagtyp** (**Forehand**, **Forehand drive**, **Backhand**, **Backhand drive** — active in **Titta** and **Öva**, hidden in **Rally**; strokes without a recording are grey) and **Träningsinställningar** (**Coach-hastighet** 100% / 50% / 25%, **Bollhastighet** Långsam / Medel / Snabb, and **Visa coach** on/off)
+- **Övrigt tab:** **Bollmönster**, **Bollspår**, **Racket & boll i hand**, and **Spelhand** (**Vänsterhänt** / **Högerhänt**)
+- **Klar:** turns the laser off.
 
 The coach can be hidden and brought back with the right controller's **B** (**K** on the keyboard).
 

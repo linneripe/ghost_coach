@@ -294,6 +294,7 @@ public class GhostCoach : MonoBehaviour {
             set_coach(recorded_clip);
             show_message(player_left_handed ? "Vänsterhänt: coachen spegelvänd" : "Högerhänt");
             experiment.log_event("hand", player_left_handed ? "left" : "right");
+            refresh_panel();
         }
     }
 
@@ -381,18 +382,18 @@ public class GhostCoach : MonoBehaviour {
     }
 
     // Practice one of the four strokes: the coach shows it, and its paddle
-    // path is the reference in the play phase.
+    // path is the reference in the play phase.  Keep the menu open so the
+    // user can finish adjusting mode or settings before clicking Klar.
     public void choose_stroke(int index) {
         if (index < 0 || index >= strokes.Count || !strokes[index].available)
             return;
         stroke_choice = index;
         use_clip(strokes[index].clip);
         apply_clip_drill_settings(strokes[index].clip);
-        if (panel != null && panel.open)
-            panel.close();
         if (panel != null)
             panel.refresh();
-        show_status();
+        if (panel == null || !panel.open)
+            show_status();
         // Two quick pulses, the second stronger: a choice, not just a touch.
         play.paddle_hand.wand.haptic_pulses(2, 0.03f, 0.5f, 0.04f);
         Camera head = (play.passthrough_camera != null ? play.passthrough_camera : Camera.main);
@@ -451,8 +452,8 @@ public class GhostCoach : MonoBehaviour {
             hang_panel();
         panel.show();
         show_message(DesktopRig.active != null
-                     ? "Peka med musen på ett slag\nKlicka: välj   M: stäng"
-                     : "Peka på ett slag\nAvtryckare: välj   Y: stäng");
+                     ? "Peka med musen på ett val\nKlicka: välj   M: stäng"
+                     : "Peka på menyn\nAvtryckare: välj   Y: stäng");
     }
 
     // Stop pointing at the panel; it keeps hanging.
@@ -592,6 +593,30 @@ public class GhostCoach : MonoBehaviour {
         state.save();
         show_message(hide ? "Racket och boll i handen dolda" : "Racket och boll i handen visas");
         experiment.log_event("hand_visuals", hide ? "hidden" : "shown");
+        refresh_panel();
+    }
+
+    // Switch right/left-handedness from the menu, keeping SettingsUI in sync.
+    public void set_left_handed(bool left) {
+        if (play == null || play.paddle_hand == null || play.paddle_hand.wand == null)
+            return;
+        if (play.paddle_hand.wand.left == left)
+            return;
+        if (play.settings != null && play.settings.righthanded != null && play.settings.lefthanded != null) {
+            DesktopRig.set_left_handed(play.settings, left);
+        } else {
+            Wand pw = (left ? play.left_wand : play.right_wand);
+            Wand fw = (left ? play.right_wand : play.left_wand);
+            play.paddle_hand.set_hand_wand(pw);
+            if (play.free_hand != null)
+                play.free_hand.set_hand_wand(fw);
+        }
+        if (play.paddle_hand.wand.left != player_left_handed) {
+            set_coach(recorded_clip);
+            show_message(player_left_handed ? "Vänsterhänt: coachen spegelvänd" : "Högerhänt");
+            experiment.log_event("hand", player_left_handed ? "left" : "right");
+        }
+        refresh_panel();
     }
 
     public void cycle_ball_pattern() {

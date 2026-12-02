@@ -626,8 +626,16 @@ public static class DesktopSmokeTest {
         else if (phase == 25 && t > 0.2f) {
             GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
             coach.OnGhostPanelClick();
-            check(!coach.panel_open && coach.panel.hanging && coach.stroke_choice == 3 && coach.coach_ghost.showing,
-                  "choosing a stroke turns the laser off, the panel keeps hanging and the coach shows it");
+            check(coach.panel_open && coach.panel.hanging && coach.stroke_choice == 3 && coach.coach_ghost.showing,
+                  "choosing a stroke keeps the menu open and the coach shows it");
+            panel_ray(coach, "close");
+            next_phase();
+        }
+        else if (phase == 26 && t > 0.2f) {
+            GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
+            coach.OnGhostPanelClick();
+            check(!coach.panel_open && coach.panel.hanging,
+                  "Klar turns the laser off and the panel keeps hanging");
             // The ball comes at another angle for a forehand than for a backhand.
             BallFeeder feeder = coach.ball_feeder;
             check(feeder.target_side == BallFeeder.TargetSide.Backhand, "a backhand stroke feeds to the backhand side");
@@ -657,16 +665,16 @@ public static class DesktopSmokeTest {
             panel_ray(coach, "mode drill");
             next_phase();
         }
-        else if (phase == 26 && t > 0.2f) {
+        else if (phase == 27 && t > 0.2f) {
             GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
             coach.OnGhostPanelClick();
             check(coach.panel_open && coach.training_mode == GhostCoach.TrainingMode.Drill && coach.ball_feeder.feeding
-                  && !play.robot_active && coach.coach_ghost.showing,
-                  "the Öva button starts the ball feed and the coach stays beside the player");
+                  && !play.robot_active && coach.coach_ghost.showing && coach.panel.button_visible("stroke forehand"),
+                  "the Öva button starts the ball feed, keeps strokes selectable, and the coach stays beside the player");
             panel_ray(coach, "ball speed");
             next_phase();
         }
-        else if (phase == 27 && t > 0.2f) {
+        else if (phase == 28 && t > 0.2f) {
             GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
             int level_before = coach.ball_speed_level;
             coach.OnGhostPanelClick();
@@ -677,27 +685,52 @@ public static class DesktopSmokeTest {
             panel_ray(coach, "mode rally");
             next_phase();
         }
-        else if (phase == 28 && t > 0.2f) {
-            GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
-            coach.OnGhostPanelClick();
-            check(coach.training_mode == GhostCoach.TrainingMode.Rally && !coach.ball_feeder.feeding && play.robot_active
-                  && coach.path_guide.showing,
-                  "the Rally button stops the feed and lets the robot play");
-            panel_ray(coach, "mode view");
-            next_phase();
-        }
         else if (phase == 29 && t > 0.2f) {
             GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
             coach.OnGhostPanelClick();
-            check(coach.training_mode == GhostCoach.TrainingMode.ViewCoach && !play.robot_active && !coach.ball_feeder.feeding
-                  && !coach.path_guide.showing && coach.coach_ghost.showing,
-                  "the Titta button leaves the coach alone: no feed, no robot, no scoring");
+            check(coach.training_mode == GhostCoach.TrainingMode.Rally && !coach.ball_feeder.feeding && play.robot_active
+                  && coach.path_guide.showing && !coach.panel.button_visible("stroke forehand")
+                  && !coach.panel.button_visible("stroke backhand_drive"),
+                  "the Rally button stops the feed, lets the robot play, and hides stroke selection");
             save_view(rig.head_camera.transform.position, coach.panel.button_center("mode drill"), 55f,
-                      "Logs/smoke_stroke_panel_modes.png");
-            panel_ray(coach, "ball pattern");
+                      "Logs/smoke_stroke_panel_rally.png");
+            panel_ray(coach, "coach visible");
             next_phase();
         }
         else if (phase == 30 && t > 0.2f) {
+            GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
+            coach.OnGhostPanelClick();
+            check(!coach.coach_visible && !coach.coach_ghost.showing,
+                  "Visa coach toggle in Träning tab hides the coach");
+            coach.OnGhostPanelClick();
+            check(coach.coach_visible && coach.coach_ghost.showing,
+                  "and brings the coach back");
+            panel_ray(coach, "mode view");
+            next_phase();
+        }
+        else if (phase == 31 && t > 0.2f) {
+            GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
+            coach.OnGhostPanelClick();
+            check(coach.training_mode == GhostCoach.TrainingMode.ViewCoach && !play.robot_active && !coach.ball_feeder.feeding
+                  && !coach.path_guide.showing && coach.coach_ghost.showing && coach.panel.button_visible("stroke forehand"),
+                  "the Titta button leaves the coach alone and restores stroke selection");
+            save_view(rig.head_camera.transform.position, coach.panel.button_center("mode drill"), 55f,
+                      "Logs/smoke_stroke_panel_modes.png");
+            panel_ray(coach, "tab other");
+            next_phase();
+        }
+        else if (phase == 32 && t > 0.2f) {
+            GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
+            coach.OnGhostPanelClick();
+            check(coach.panel.active_tab == StrokePanel.Tab.Other && coach.panel.button_visible("ball pattern")
+                  && !coach.panel.button_visible("speed"),
+                  "Övrigt tab shows visual/player settings and hides training settings");
+            save_view(rig.head_camera.transform.position, coach.panel.button_center("ball trail"), 55f,
+                      "Logs/smoke_panel_other_tab.png");
+            panel_ray(coach, "ball pattern");
+            next_phase();
+        }
+        else if (phase == 33 && t > 0.2f) {
             GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
             coach.OnGhostPanelClick();
             check(play.balls.current_pattern == "orange striped", "ball pattern cycles to orange striped");
@@ -711,7 +744,7 @@ public static class DesktopSmokeTest {
             panel_ray(coach, "ball trail");
             next_phase();
         }
-        else if (phase == 31 && t > 0.2f) {
+        else if (phase == 34 && t > 0.2f) {
             GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
             coach.OnGhostPanelClick();
             TrailRenderer tr = play.balls.ball.GetComponent<TrailRenderer>();
@@ -722,6 +755,31 @@ public static class DesktopSmokeTest {
             check(head.r > head.b, "topspin tints trail toward warm orange-red (" + head + ")");
             coach.OnGhostPanelClick();
             check(!play.balls.trail_enabled && !tr.enabled, "ball trail button toggles off");
+            panel_ray(coach, "hand visuals");
+            next_phase();
+        }
+        else if (phase == 35 && t > 0.2f) {
+            GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
+            coach.OnGhostPanelClick();
+            check(coach.hand_visuals.hidden, "Racket & boll i hand toggle in Övrigt tab hides hand visuals");
+            coach.OnGhostPanelClick();
+            check(!coach.hand_visuals.hidden, "and restores hand visuals");
+            panel_ray(coach, "hand left");
+            next_phase();
+        }
+        else if (phase == 36 && t > 0.2f) {
+            GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
+            coach.OnGhostPanelClick();
+            check(play.paddle_hand.wand.left && coach.coach_clip.left_handed,
+                  "Vänsterhänt button in Övrigt tab switches to left-handed");
+            panel_ray(coach, "hand right");
+            next_phase();
+        }
+        else if (phase == 37 && t > 0.2f) {
+            GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
+            coach.OnGhostPanelClick();
+            check(!play.paddle_hand.wand.left && !coach.coach_clip.left_handed,
+                  "Högerhänt button in Övrigt tab restores right-handed");
             finish();
         }
     }
