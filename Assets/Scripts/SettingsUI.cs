@@ -1,4 +1,4 @@
-﻿
+
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;     // Use File
@@ -434,7 +434,7 @@ public class SettingsUI : MonoBehaviour
 	}
 	else
 	{
-	    settings_data = "{\"grip\":\"shake hands\",\"toggle_names\":[\"show arrows\",\"show paddle marker\",\"show net marker\",\"show table marker\",\"show ball tracks\",\"show paddle tracks\",\"right\",\"left\",\"tracked paddle\",\"shakehands\",\"penholder\",\"custom\",\"white\",\"orange stripe\",\"auto serve\",\"repeat serve\",\"serve short\",\"serve medium\",\"serve long\",\"serve longest\",\"serve topspin\",\"serve backspin\",\"serve nospin\",\"serve to forehand\",\"serve to backhand\",\"serve to middle\",\"serve low\",\"serve medium high\",\"serve high\",\"slow\",\"medium\",\"fast\",\"top\",\"back\",\"none\",\"varied\",\"varied back\",\"1 back, then top\",\"top and back\",\"forehand\",\"backhand\",\"random fh\",\"random\",\"diagonal\",\"down line\",\"elbow\",\"no return\",\"loop\",\"smash\",\"drop\",\"chop\",\"block\",\"move slow\",\"move medium\",\"move fast\",\"move unlimited\",\"show room\"],\"toggle_values\":[false,false,false,false,false,false,true,false,false,true,false,false,true,false,false,true,true,true,true,true,true,true,true,true,true,true,true,true,true,false,true,false,true,false,false,false,false,false,false,true,false,false,false,false,false,false,false,true,true,true,true,true,false,true,false,false,true],\"use_player_position\":true,\"player_position\":{\"x\":0.0,\"y\":0.0,\"z\":-1.5}}";
+	    settings_data = "{\"grip\":\"shake hands\",\"toggle_names\":[\"show arrows\",\"show paddle marker\",\"show net marker\",\"show table marker\",\"show ball tracks\",\"show paddle tracks\",\"right\",\"left\",\"tracked paddle\",\"shakehands\",\"penholder\",\"custom\",\"white\",\"orange stripe\",\"auto serve\",\"repeat serve\",\"serve short\",\"serve medium\",\"serve long\",\"serve longest\",\"serve topspin\",\"serve backspin\",\"serve nospin\",\"serve to forehand\",\"serve to backhand\",\"serve to middle\",\"serve low\",\"serve medium high\",\"serve high\",\"slow\",\"medium\",\"fast\",\"top\",\"back\",\"none\",\"varied\",\"varied back\",\"1 back, then top\",\"top and back\",\"forehand\",\"backhand\",\"random fh\",\"random\",\"diagonal\",\"down line\",\"elbow\",\"no return\",\"loop\",\"smash\",\"drop\",\"chop\",\"block\",\"move slow\",\"move medium\",\"move fast\",\"move unlimited\",\"show room\"],\"toggle_values\":[false,false,false,false,false,false,true,false,false,true,false,false,true,false,false,false,true,true,true,true,true,true,true,true,true,true,true,true,true,false,true,false,true,false,false,false,false,false,false,true,false,false,false,false,false,false,false,true,true,true,true,true,false,true,false,false,true],\"use_player_position\":true,\"player_position\":{\"x\":0.0,\"y\":0.0,\"z\":-1.5}}";
 	    Debug.Log("Could not read settings " + path);
 	}
 	

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -660,6 +660,8 @@ public class Robot : MonoBehaviour {
         if (active_serves == null)
            use_these_serves(serves.serves);
         int i = UnityEngine.Random.Range (0, active_serves.Length);
+        if (active_serves.Length > 1 && active_serves[i] == cur_serve)
+            i = (i + UnityEngine.Random.Range (1, active_serves.Length)) % active_serves.Length;
 	this.cur_serve = active_serves[i];
 	this.repeated_serve = 1;
 	return cur_serve;

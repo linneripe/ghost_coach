@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;     // Use File
 using System;         // Use Serializable
@@ -10,8 +10,8 @@ public class Serves : MonoBehaviour {
     bool serves_changed;    // Whether serves should be saved.
     
     void Awake() {
-        if (!load_serves())
-	    add_fixed_serves();
+        add_fixed_serves();
+        load_serves();
         this.serves_changed = false;
     }
 
@@ -87,8 +87,11 @@ public class Serves : MonoBehaviour {
 	}
         string serves_data = File.ReadAllText(path);
         SaveServes ss = JsonUtility.FromJson<SaveServes>(serves_data);
-        foreach (Serve serve in ss.serves)
+        foreach (Serve serve in ss.serves) {
+            if (serve.name != null && (serve.name.EndsWith("volley") || find_serve(serve.name) != null))
+                continue;
             add_serve(serve);
+        }
         Debug.Log("Loaded " + ss.serves.Length + " serves from " + path);
         return true;
     }
