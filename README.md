@@ -63,7 +63,7 @@ When running in the Unity Editor without a VR headset, `DesktopRig` activates au
 
 ### Coach recordings
 
-The strokes come from clips in `Assets/Resources/GhostCoach/clips/`. A clip belongs to a stroke by its name: `forehand`, `forehand_drive`, `backhand` or `backhand_drive`, optionally followed by digits (`backhand_drive0009`); with several takes of a stroke the highest number is used. Today there are clips for forehand drive and backhand drive. Clips are made from QTM exports with `Tools/qtm/qtm_json_to_clip.py` (see `Tools/qtm/README.md`).
+The strokes come from clips in `Assets/Resources/GhostCoach/clips/`. A clip belongs to a stroke by its name: `forehand`, `forehand_drive`, `backhand` or `backhand_drive`, optionally followed by digits (`backhand_drive0009`); with several takes of a stroke the highest number is used. Clips are made from QTM exports with `Tools/qtm/qtm_json_to_clip.py` (see `Tools/qtm/README.md`).
 
 ## Problems
 

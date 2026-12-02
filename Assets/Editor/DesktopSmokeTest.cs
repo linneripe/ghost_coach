@@ -272,10 +272,14 @@ public static class DesktopSmokeTest {
                   && GhostCoach.newest_clip(takes, "forehand_drive").name == "forehand_drive0003"
                   && GhostCoach.newest_clip(takes, "forehand") == null,
                   "the newest take of a stroke is used, and takes of other strokes are not mixed in");
-            check(coach.strokes[1].available && coach.strokes[3].available && coach.strokes[3].clip.name == "backhand_drive"
-                  && !coach.strokes[0].available && !coach.strokes[2].available,
-                  "forehand drive and backhand drive have data, forehand and backhand have none yet");
-            check(coach.stroke_choice == 1 && coach.coach_clip.name == "forehand_drive"
+            check(coach.strokes[0].available && coach.strokes[1].available
+                  && coach.strokes[2].available && coach.strokes[3].available
+                  && coach.strokes[0].clip.name == "forehand"
+                  && coach.strokes[1].clip.name == "forehand_drive"
+                  && coach.strokes[2].clip.name == "backhand"
+                  && coach.strokes[3].clip.name == "backhand_drive",
+                  "all four strokes (forehand, forehand drive, backhand, backhand drive) have data");
+            check(coach.stroke_choice == 0 && coach.coach_clip.name == "forehand"
                   && coach.stroke == coach.coach_clip.strokes().Count / 2,
                   "starts on the first stroke with data, repeating its middle stroke (" + coach.stroke + ")");
             GhostCoach.TrainingMode before = coach.training_mode;
@@ -579,7 +583,7 @@ public static class DesktopSmokeTest {
             next_phase();
         }
         else if (phase == 20 && t > 0.1f) {
-            // The stroke panel: open it and point at a stroke that has no data.
+            // The stroke panel: open it and point at a stroke button.
             GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
             coach.OnGhostMenu();
             check(coach.panel_open, "left Y opens the stroke panel");
@@ -588,8 +592,7 @@ public static class DesktopSmokeTest {
         }
         else if (phase == 21 && t > 0.2f) {
             GhostCoach coach = Object.FindFirstObjectByType<GhostCoach>();
-            check(coach.panel.hover >= 0 && !coach.panel.click() && coach.panel_open,
-                  "pointing at a stroke without data does nothing (the button is grey)");
+            check(coach.panel.hover >= 0, "the laser hovers over the forehand stroke button");
             panel_ray(coach, "stroke backhand_drive");
             next_phase();
         }
