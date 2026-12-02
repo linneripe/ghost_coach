@@ -101,3 +101,11 @@ Desktop.ini
 # redistributed as a standalone file: share it in LU Box, not git (see
 # Tools/blender/README.md).  The clips (the motion itself) are in git.
 /apk_ghost_mapping.txt
+
+# Ignore JSON files (e.g. raw mocap exports) except GhostCoach clips and Unity config/package files
+*.json
+!/Assets/Resources/GhostCoach/clips/*.json
+!/Assets/Resources/BillingMode.json
+!/Assets/StreamingAssets/RuntimeActionBindings.json
+!/Packages/*.json
+!/ProjectSettings/**/*.json
